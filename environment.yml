@@ -1,0 +1,74 @@
+# splatlab conda environment.
+#
+# This is a CONDA ENV, not a pip-installed package. Run modules from the source
+# tree (e.g. `python -m splatlab.cli ...`) after activating the env.
+#
+# IMPORTANT (UVA GPU servers): load system modules BEFORE creating/using this env,
+# so that conda + CUDA + COLMAP are visible:
+#   module load miniforge cuda/12.6        # (or cuda/11.8)
+#   module load gcc foss colmap glomap
+#
+# torch + gsplat are installed AFTER env creation (they must match the loaded CUDA);
+# see docs/INSTALL.md. They are intentionally left out of the pip block below.
+name: splatlab
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      # --- data / IO ---
+      - numpy
+      - opencv-python
+      - Pillow
+      - imageio[ffmpeg]
+      - plyfile
+      - pyyaml
+      # --- CLI / pretty output ---
+      - tyro>=0.8.8
+      - rich
+      - tqdm
+      # --- geometry / mesh ---
+      - open3d
+      - scikit-learn
+      - scipy
+      - trimesh
+      # --- gsplat example trainer deps (vendored trainers import these at module load) ---
+      # Official pycolmap (Reconstruction API, numpy>=2 safe)
+      - pycolmap>=4
+      - torchmetrics[image]
+      - tensorboard
+      - viser
+      - splines
+      - git+https://github.com/nerfstudio-project/nerfview@4538024fe0d15fd1a0e4d760f3695fc44ca72787
+      # fused-ssim is required ONLY by the 3DGS trainer path (not 2DGS):
+      - git+https://github.com/rahul-goel/fused-ssim@328dc9836f513d00c4b5bc38fe30478b4435cbb5
+      # --- USD authoring (assemble_usd) ---
+      - usd-core
+      # --- language-feature distillation + segmentation (Phase 2) ---
+      # MaskCLIP dense encoder + text tokenizer (git-only; not on PyPI). Pinned to a commit
+      # for reproducibility -- it is the upstream feature-splatting depends on (RogerQi).
+      - maskclip_onnx @ git+https://github.com/RogerQi/maskclip_onnx.git@284f8581e8e6003aefd5caeac3bdcf0ea770d081
+      # maskclip_onnx's clip.py needs pkg_resources (dropped in setuptools>=81) + the CLIP
+      # tokenizer deps ftfy/regex:
+      - "setuptools<81"
+      - ftfy
+      - regex
+      - segment-anything
+      - pykdtree
+      - einops
+      # timm: MobileSAMV2's tinyvit backbone imports timm.models.layers.
+      - timm
+      # --- mono-depth priors (`splatlab depth`): Depth-Anything-V2 via HF transformers ---
+      - transformers
+      # torchpack: NOT used on our inference path. MobileSAMV2's efficientvit tangles model
+      # layers with trainer code (drop.py -> apps.trainer.run_config -> torchpack.distributed),
+      # so importing the backbone forces this to resolve. Installed only to satisfy the import.
+      - torchpack
+      # MobileSAMV2 (masks) + DINOv2 (part features) are pulled at first use via torch.hub
+      # (RogerQi/MobileSAMV2, facebookresearch/dinov2) into TORCH_HOME/~/.cache/torch.
+#
+# After `conda env create -f environment.yml && conda activate splatlab`:
+#   1. install torch matching the loaded CUDA (see docs/INSTALL.md)
+#   2. build gsplat against your CUDA toolkit (requirements.lock.txt pins the commit):
+#        pip install "gsplat @ git+https://github.com/nerfstudio-project/gsplat@b60e917" --no-build-isolation

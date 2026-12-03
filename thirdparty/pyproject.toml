@@ -1,0 +1,38 @@
+# Packaging shim making NVIDIA's threedgrut importable in the splatlab conda env.
+#
+# Why this exists: splatlab needs exactly one thing from 3dgrut -- the NuRec
+# msgpack schema (`threedgrut.export.nurec_templates.fill_3dgut_template`), which
+# defines the `.nurec` gaussian blob that IsaacSim's NuRec plugin reads. Upstream's
+# own setup.py cannot deliver it:
+#   - `python_requires=">=3.11"`, but the splatlab env is python 3.10;
+#   - `packages=find_packages(where="libs")`, which never packages `threedgrut` at all.
+# Rather than fork or vendor the schema (which would silently drift from upstream),
+# this shim packages the submodule tree as-is.
+#
+# The source is `./3dgrut`, a git submodule pinned to nv-tlabs/3dgrut@16b7b19 (the
+# commit the NuRec golden test was generated against). Fetch it without its own nested
+# submodules (tiny-cuda-nn / optix-dev are only needed by the CUDA tracers, never here):
+#   git submodule update --init thirdparty/3dgrut
+#
+# Install (from splatlab/):   pip install -e thirdparty
+#
+# Only `threedgrut.export.*` is imported by splatlab. All subpackages are DECLARED so
+# the editable install resolves them, but declaring is not importing: the CUDA tracers
+# and `threedgrut.model` (which needs dataclasses_json + hydra) are never loaded.
+# Deps below are only what the export path actually touches; torch and usd-core come
+# from the splatlab env itself.
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "threedgrut"
+version = "0.0.1+splatlab.export"
+description = "NVIDIA 3DGRUT, packaged for the splatlab export path (NuRec schema only)"
+requires-python = ">=3.10"
+dependencies = ["numpy", "msgpack", "plyfile"]
+
+[tool.setuptools.packages.find]
+where = ["3dgrut"]
+include = ["threedgrut*"]

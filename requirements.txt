@@ -1,0 +1,30 @@
+numpy
+opencv-python
+Pillow
+imageio[ffmpeg]
+plyfile
+pyyaml
+# --- CLI / pretty output ---
+tyro>=0.8.8
+rich
+tqdm
+# --- geometry / mesh ---
+open3d
+scikit-learn
+scipy
+trimesh
+# --- gsplat example trainer deps (vendored trainers import these at module load) ---
+# Official pycolmap (Reconstruction API, numpy>=2 safe). Replaced the aneeshc12 fork
+# once the COLMAP loader was rewritten onto pycolmap.Reconstruction.
+pycolmap>=4
+torchmetrics[image]
+tensorboard
+viser
+splines
+git+https://github.com/nerfstudio-project/nerfview@4538024fe0d15fd1a0e4d760f3695fc44ca72787
+# fused-ssim is required ONLY by the 3DGS trainer path (not 2DGS):
+git+https://github.com/rahul-goel/fused-ssim@328dc9836f513d00c4b5bc38fe30478b4435cbb5
+# --- USD authoring (assemble_usd) ---
+usd-core
+# --- mono-depth priors (`splatlab depth`): Depth-Anything-V2 via HF transformers ---
+transformers

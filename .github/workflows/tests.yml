@@ -1,0 +1,33 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  cpu:
+    # Unit + contract tests on CPU. GPU stages (training, mesh extraction) are run by hand.
+    runs-on: ubuntu-22.04
+    env:
+      BUILD_NO_CUDA: "1"          # gsplat: python package only, no CUDA extension
+      PYTHONNOUSERSITE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - name: 3dgrut submodule (no nested submodules)
+        run: git submodule update --init --depth 1 thirdparty/3dgrut
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: requirements.lock.txt
+      - name: Install (pinned; CUDA-only packages dropped)
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch==2.7.0 torchvision==0.22.0 --index-url https://download.pytorch.org/whl/cpu
+          grep -vE '^(fused_ssim|nvidia-|triton)' requirements.lock.txt > /tmp/lock_cpu.txt
+          pip install -r /tmp/lock_cpu.txt
+          pip install -e thirdparty
+      - name: Test
+        run: python -m pytest -q -m "not gpu"

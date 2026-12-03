@@ -1,0 +1,3 @@
+[submodule "thirdparty/3dgrut"]
+	path = thirdparty/3dgrut
+	url = https://github.com/nv-tlabs/3dgrut.git
