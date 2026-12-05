@@ -77,3 +77,5 @@ docs/             INSTALL, WORKFLOW, SANITY_CHECK_GARDEN
 ### Acknowledgements
 
 Thanks to the authors of [gsplat](https://github.com/nerfstudio-project/gsplat), [feature_splatting](https://github.com/vuer-ai/feature-splatting), [2DGS](https://github.com/hbb1/2d-gaussian-splatting), [SuGaR](https://github.com/Anttwo/SuGaR) and [3DGS](https://github.com/graphdeco-inria/gaussian-splatting)! Check their code out!
+
+Research funded by the NVIDIA Academic Grant Program.
